@@ -16,5 +16,54 @@ namespace FlavorCrave
         {
             InitializeComponent();
         }
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label4_Click(object sender, EventArgs e)
+        {
+
+
+        }
+
+        private void txtLOGINID_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnLogin_Click(object sender, EventArgs e)
+        {
+            string loginId = txtLoginId.Text.Trim();
+            string password = txtPassword.Text.Trim();
+
+            if (string.IsNullOrEmpty(loginId) || string.IsNullOrEmpty(password))
+            {
+                MessageBox.Show("Please enter both Login ID and Password.");
+                return;
+            }
+
+            FlavorCrave.Models.User loggedInUser = FlavorCrave.Models.User.Login(loginId, password);
+
+            if (loggedInUser == null)
+            {
+                MessageBox.Show("Invalid Login ID or Password.");
+                return;
+            }
+
+            MessageBox.Show("Logged in as " + loggedInUser.Role + ": " + loggedInUser.FullName);
+        }
     }
 }
