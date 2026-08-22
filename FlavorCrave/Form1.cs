@@ -65,5 +65,20 @@ namespace FlavorCrave
 
             MessageBox.Show("Logged in as " + loggedInUser.Role + ": " + loggedInUser.FullName);
         }
+
+        private void panel1_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void panel2_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void txtPassword_TextChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }
