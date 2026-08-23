@@ -63,7 +63,30 @@ namespace FlavorCrave
                 return;
             }
 
-            MessageBox.Show("Logged in as " + loggedInUser.Role + ": " + loggedInUser.FullName);
+            switch (loggedInUser.Role)
+            {
+                case "Admin":
+                    AdminHomeForm adminForm = new AdminHomeForm((FlavorCrave.Models.Admin)loggedInUser);
+                    adminForm.Show();
+                    this.Hide();
+                    break;
+
+                case "Manager":
+                    MessageBox.Show("Logged in as Manager: " + loggedInUser.FullName);
+                    break;
+
+                case "Cashier":
+                    MessageBox.Show("Logged in as Cashier: " + loggedInUser.FullName);
+                    break;
+
+                case "Chef":
+                    MessageBox.Show("Logged in as Chef: " + loggedInUser.FullName);
+                    break;
+
+                case "Customer":
+                    MessageBox.Show("Logged in as Customer: " + loggedInUser.FullName);
+                    break;
+            }
         }
 
         private void panel1_Paint(object sender, PaintEventArgs e)

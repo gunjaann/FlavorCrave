@@ -55,6 +55,24 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="AdminHomeForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AdminHomeForm.Designer.cs">
+      <DependentUpon>AdminHomeForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MapIngredientForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MapIngredientForm.Designer.cs">
+      <DependentUpon>MapIngredientForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Menuingredientsform.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Menuingredientsform.Designer.cs">
+      <DependentUpon>Menuingredientsform.cs</DependentUpon>
+    </Compile>
     <Compile Include="Models\EWallet.cs" />
     <Compile Include="Models\Order.cs" />
     <Compile Include="Models\Ingredient.cs" />
@@ -62,6 +80,9 @@
     <Compile Include="Models\DatabaseHelper.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="AdminHomeForm.resx">
+      <DependentUpon>AdminHomeForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>

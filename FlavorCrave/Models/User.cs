@@ -4,8 +4,7 @@ using System.Data.SqlClient;
 namespace FlavorCrave.Models
 {
     // Base class - all 5 roles inherit from this.
-    // This is the core of your OOP design: shared properties/methods live here,
-    // role-specific behaviour lives in the subclasses below.
+   
     public class User
     {
         public int UserId { get; set; }
@@ -91,7 +90,6 @@ namespace FlavorCrave.Models
 
     // ============================================
     // Subclasses - one per role.
-    // Each one will get its own methods (added as you build each role's features).
     // ============================================
 
     public class Admin : User
@@ -99,7 +97,151 @@ namespace FlavorCrave.Models
         public Admin(int userId, string loginId, string password, string fullName, decimal balance)
             : base(userId, loginId, password, fullName, "Admin", balance) { }
 
-        // TODO: AddUser(), RemoveUser(), UpdateAnyUserProfile(), AddMenuItem(), MapIngredientToMenu(), etc.
+        // Adds a brand new user to the system
+        public bool AddUser(string loginId, string password, string fullName, string role)
+        {
+            string query = "INSERT INTO Users (LoginId, Password, FullName, Role, EWalletBalance) VALUES (@LoginId, @Password, @FullName, @Role, 0)";
+            var parameters = new[]
+            {
+                new SqlParameter("@LoginId", loginId),
+                new SqlParameter("@Password", password),
+                new SqlParameter("@FullName", fullName),
+                new SqlParameter("@Role", role)
+            };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Removes a user from the system by their UserId
+        public bool RemoveUser(int userId)
+        {
+            string query = "DELETE FROM Users WHERE UserId = @UserId";
+            var parameters = new[]
+            {
+                new SqlParameter("@UserId", userId)
+            };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Admin can update ANY user's profile, not just their own
+        public bool UpdateAnyUserProfile(int userId, string newFullName, string newPassword)
+        {
+            string query = "UPDATE Users SET FullName = @FullName, Password = @Password WHERE UserId = @UserId";
+            var parameters = new[]
+            {
+                new SqlParameter("@FullName", newFullName),
+                new SqlParameter("@Password", newPassword),
+                new SqlParameter("@UserId", userId)
+            };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Gets a list of ALL users in the system, for displaying in a table
+        public static System.Data.DataTable GetAllUsers()
+        {
+            string query = "SELECT UserId, LoginId, FullName, Role, EWalletBalance FROM Users";
+            return DatabaseHelper.ExecuteQuery(query);
+        }
+
+        // Checks if a login id is already taken (used before adding a new user)
+        public static bool LoginIdExists(string loginId)
+        {
+            string query = "SELECT COUNT(*) FROM Users WHERE LoginId = @LoginId";
+            var parameters = new[]
+            {
+                new SqlParameter("@LoginId", loginId)
+            };
+            var table = DatabaseHelper.ExecuteQuery(query, parameters);
+            int count = Convert.ToInt32(table.Rows[0][0]);
+            return count > 0;
+        }
+
+        // Adds a new ingredient to the system
+        public bool AddIngredient(string name, string unit, decimal quantity)
+        {
+            string query = "INSERT INTO Ingredients (IngredientName, Unit, QuantityInStock) VALUES (@Name, @Unit, @Quantity)";
+            var parameters = new[]
+            {
+                new SqlParameter("@Name", name),
+                new SqlParameter("@Unit", unit),
+                new SqlParameter("@Quantity", quantity)
+            };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Removes an ingredient by its ID
+        public bool RemoveIngredient(int ingredientId)
+        {
+            string query = "DELETE FROM Ingredients WHERE IngredientId = @IngredientId";
+            var parameters = new[]
+            {
+                new SqlParameter("@IngredientId", ingredientId)
+            };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Adds a new menu item to the system
+        public bool AddMenuItem(string itemName, string category, decimal price)
+        {
+            string query = "INSERT INTO MenuItems (ItemName, Category, Price, IsAvailable) VALUES (@ItemName, @Category, @Price, 1)";
+            var parameters = new[]
+            {
+                new SqlParameter("@ItemName", itemName),
+                new SqlParameter("@Category", category),
+                new SqlParameter("@Price", price)
+            };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Removes a menu item by its ID
+        public bool RemoveMenuItem(int menuItemId)
+        {
+            string query = "DELETE FROM MenuItems WHERE MenuItemId = @MenuItemId";
+            var parameters = new[]
+            {
+                new SqlParameter("@MenuItemId", menuItemId)
+            };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Links an ingredient to a menu item with the quantity that item requires
+        public bool MapIngredientToMenu(int menuItemId, int ingredientId, decimal quantityRequired)
+        {
+            string query = "INSERT INTO MenuItemIngredients (MenuItemId, IngredientId, QuantityRequired) VALUES (@MenuItemId, @IngredientId, @QuantityRequired)";
+            var parameters = new[]
+            {
+                new SqlParameter("@MenuItemId", menuItemId),
+                new SqlParameter("@IngredientId", ingredientId),
+                new SqlParameter("@QuantityRequired", quantityRequired)
+            };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Gets all ingredient mappings for a specific menu item, for display
+        public static System.Data.DataTable GetMappingsForMenuItem(int menuItemId)
+        {
+            string query = @"SELECT mi.MenuItemIngredientId, i.IngredientName, mi.QuantityRequired, i.Unit
+                              FROM MenuItemIngredients mi
+                              JOIN Ingredients i ON mi.IngredientId = i.IngredientId
+                              WHERE mi.MenuItemId = @MenuItemId";
+            var parameters = new[] { new SqlParameter("@MenuItemId", menuItemId) };
+            return DatabaseHelper.ExecuteQuery(query, parameters);
+        }
     }
 
     public class Manager : User
