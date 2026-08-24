@@ -72,7 +72,9 @@ namespace FlavorCrave
                     break;
 
                 case "Manager":
-                    MessageBox.Show("Logged in as Manager: " + loggedInUser.FullName);
+                    ManagerHomeForm managerForm = new ManagerHomeForm((FlavorCrave.Models.Manager)loggedInUser);
+                    managerForm.Show();
+                    this.Hide();
                     break;
 
                 case "Cashier":

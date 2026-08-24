@@ -61,6 +61,12 @@
     <Compile Include="AdminHomeForm.Designer.cs">
       <DependentUpon>AdminHomeForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="ManagerHomeForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManagerHomeForm.Designer.cs">
+      <DependentUpon>ManagerHomeForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="MapIngredientForm.cs">
       <SubType>Form</SubType>
     </Compile>

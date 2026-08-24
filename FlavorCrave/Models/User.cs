@@ -249,7 +249,87 @@ namespace FlavorCrave.Models
         public Manager(int userId, string loginId, string password, string fullName, decimal balance)
             : base(userId, loginId, password, fullName, "Manager", balance) { }
 
-        // TODO: ManageIngredientStock(), EditMenuPricing(), ViewSalesReport(filters), etc.
+        // Updates how much stock an ingredient has
+        public bool UpdateIngredientStock(int ingredientId, decimal newQuantity)
+        {
+            string query = "UPDATE Ingredients SET QuantityInStock = @Quantity WHERE IngredientId = @IngredientId";
+            var parameters = new[]
+            {
+            new SqlParameter("@Quantity", newQuantity),
+            new SqlParameter("@IngredientId", ingredientId)
+        };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Gets all ingredients, for displaying in a table to manage
+        public static System.Data.DataTable GetAllIngredients()
+        {
+            string query = "SELECT * FROM Ingredients";
+            return DatabaseHelper.ExecuteQuery(query);
+        }
+
+        // Edits a menu item's details and pricing
+        public bool EditMenuItem(int menuItemId, string itemName, string category, decimal price, bool isAvailable)
+        {
+            string query = "UPDATE MenuItems SET ItemName = @ItemName, Category = @Category, Price = @Price, IsAvailable = @IsAvailable WHERE MenuItemId = @MenuItemId";
+            var parameters = new[]
+            {
+            new SqlParameter("@ItemName", itemName),
+            new SqlParameter("@Category", category),
+            new SqlParameter("@Price", price),
+            new SqlParameter("@IsAvailable", isAvailable),
+            new SqlParameter("@MenuItemId", menuItemId)
+        };
+
+            int rows = DatabaseHelper.ExecuteNonQuery(query, parameters);
+            return rows > 0;
+        }
+
+        // Gets all menu items, for displaying in a table to manage
+        public static System.Data.DataTable GetAllMenuItems()
+        {
+            string query = "SELECT * FROM MenuItems";
+            return DatabaseHelper.ExecuteQuery(query);
+        }
+
+        // Gets a sales report, filtered by any combination of month/year, category, and chef
+        public static System.Data.DataTable GetSalesReport(int? month, int? year, string category, int? chefId)
+        {
+            string query = @"SELECT o.OrderId, o.OrderDate, mi.ItemName, mi.Category, oi.Quantity, oi.UnitPrice,
+                                 (oi.Quantity * oi.UnitPrice) AS Subtotal, u.FullName AS ChefName
+                          FROM Orders o
+                          JOIN OrderItems oi ON o.OrderId = oi.OrderId
+                          JOIN MenuItems mi ON oi.MenuItemId = mi.MenuItemId
+                          LEFT JOIN Users u ON o.ChefId = u.UserId
+                          WHERE 1=1";
+
+            var paramList = new System.Collections.Generic.List<SqlParameter>();
+
+            if (month.HasValue)
+            {
+                query += " AND MONTH(o.OrderDate) = @Month";
+                paramList.Add(new SqlParameter("@Month", month.Value));
+            }
+            if (year.HasValue)
+            {
+                query += " AND YEAR(o.OrderDate) = @Year";
+                paramList.Add(new SqlParameter("@Year", year.Value));
+            }
+            if (!string.IsNullOrEmpty(category))
+            {
+                query += " AND mi.Category = @Category";
+                paramList.Add(new SqlParameter("@Category", category));
+            }
+            if (chefId.HasValue)
+            {
+                query += " AND o.ChefId = @ChefId";
+                paramList.Add(new SqlParameter("@ChefId", chefId.Value));
+            }
+
+            return DatabaseHelper.ExecuteQuery(query, paramList.ToArray());
+        }
     }
 
     public class Cashier : User
